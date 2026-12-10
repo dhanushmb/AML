@@ -1,0 +1,443 @@
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+import matplotlib.pyplot as plt
+import seaborn as sns
+import numpy as np
+import pandas as pd
+
+df = pd.read_csv('/content/diabetes.csv')
+
+X = df.drop('Outcome', axis=1)
+y = df['Outcome']
+
+print("Features (X) shape:", X.shape)
+print("Target (y) shape:", y.shape)
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+
+print(f"Training features shape: {X_train.shape}")
+print(f"Testing features shape: {X_test.shape}")
+print(f"Training target shape: {y_train.shape}")
+print(f"Testing target shape: {y_test.shape}")
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+print("\nFeatures scaled successfully.")
+
+svm_linear = SVC(kernel='linear', random_state=42)
+svm_linear.fit(X_train_scaled, y_train)
+
+y_pred_linear = svm_linear.predict(X_test_scaled)
+
+print("\n--- Linear Kernel SVM Performance ---")
+print(f"Accuracy: {accuracy_score(y_test, y_pred_linear):.4f}")
+print("\nClassification Report:\n", classification_report(y_test, y_pred_linear))
+
+cm_linear = confusion_matrix(y_test, y_pred_linear)
+plt.figure(figsize=(6, 5))
+sns.heatmap(cm_linear, annot=True, fmt='d', cmap='Blues',
+         xticklabels=['No Diabetes', 'Diabetes'],
+         yticklabels=['No Diabetes', 'Diabetes'])
+plt.title('Confusion Matrix (Linear Kernel SVM)')
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.show()
+
+svm_poly = SVC(kernel='poly', degree=3, gamma='scale', coef0=0, random_state=42)
+svm_poly.fit(X_train_scaled, y_train)
+
+y_pred_poly = svm_poly.predict(X_test_scaled)
+
+print("\n--- Polynomial Kernel SVM Performance ---")
+print(f"Accuracy: {accuracy_score(y_test, y_pred_poly):.4f}")
+print("\nClassification Report:\n", classification_report(y_test, y_pred_poly))
+
+cm_poly = confusion_matrix(y_test, y_pred_poly)
+plt.figure(figsize=(6, 5))
+sns.heatmap(cm_poly, annot=True, fmt='d', cmap='Blues',
+         xticklabels=['No Diabetes', 'Diabetes'],
+         yticklabels=['No Diabetes', 'Diabetes'])
+plt.title('Confusion Matrix (Polynomial Kernel SVM)')
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.show()
+
+svm_rbf = SVC(kernel='rbf', gamma='scale', random_state=42)
+svm_rbf.fit(X_train_scaled, y_train)
+
+y_pred_rbf = svm_rbf.predict(X_test_scaled)
+
+print("\n--- RBF Kernel SVM Performance ---")
+print(f"Accuracy: {accuracy_score(y_test, y_pred_rbf):.4f}")
+print("\nClassification Report:\n", classification_report(y_test, y_pred_rbf))
+
+cm_rbf = confusion_matrix(y_test, y_pred_rbf)
+plt.figure(figsize=(6, 5))
+sns.heatmap(cm_rbf, annot=True, fmt='d', cmap='Blues',
+         xticklabels=['No Diabetes', 'Diabetes'],
+         yticklabels=['No Diabetes', 'Diabetes'])
+plt.title('Confusion Matrix (RBF Kernel SVM)')
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.show()
+
+
+
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+
+iris = load_iris()
+X = iris.data
+y = iris.target
+feature_names = iris.feature_names
+target_names = iris.target_names
+
+print("Original number of features:", X.shape[1])
+print("First 5 rows of features (original):")
+print(X[:5])
+print("Target names:", target_names)
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+print("Features scaled successfully. First 5 rows (scaled):")
+print(X_scaled[:5])
+
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X_scaled)
+
+print("Reduced number of features (Principal Components):", X_pca.shape[1])
+print("First 5 rows of PCA-transformed data:")
+print(X_pca[:5])
+
+print(f"\nExplained variance ratio per component: {pca.explained_variance_ratio_}")
+print(f"Total explained variance: {pca.explained_variance_ratio_.sum():.2f}")
+
+pca_df = pd.DataFrame(data=X_pca, columns=['Principal Component 1', 'Principal Component 2'])
+pca_df['target'] = y
+pca_df['species'] = pca_df['target'].apply(lambda x: target_names[x])
+
+plt.figure(figsize=(10, 8))
+sns.scatterplot(
+   x='Principal Component 1',
+   y='Principal Component 2',
+   hue='species',
+   data=pca_df,
+   palette='viridis',
+   s=100,
+   alpha=0.8
+)
+plt.title('2D PCA of Iris Dataset')
+plt.xlabel('Principal Component 1')
+plt.ylabel('Principal Component 2')
+plt.grid(True)
+plt.show()
+
+
+
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+import matplotlib.pyplot as plt
+import seaborn as sns
+import numpy as np
+
+bc = load_breast_cancer()
+X = bc.data
+y = bc.target
+feature_names = bc.feature_names
+target_names = bc.target_names
+
+print("Features shape:", X.shape)
+print("Target shape:", y.shape)
+print("Feature names:", feature_names)
+print("Target names:", target_names)
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)
+
+print(f"\nTraining features shape: {X_train.shape}")
+print(f"Testing features shape: {X_test.shape}")
+print(f"Training target shape: {y_train.shape}")
+print(f"Testing target shape: {y_test.shape}")
+
+dt_classifier = DecisionTreeClassifier(random_state=42)
+
+dt_classifier.fit(X_train, y_train)
+
+y_pred = dt_classifier.predict(X_test)
+
+print("--- Decision Tree Classifier Performance ---")
+print(f"Accuracy: {accuracy_score(y_test, y_pred):.4f}")
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+cm = confusion_matrix(y_test, y_pred)
+plt.figure(figsize=(7, 6))
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues',
+         xticklabels=target_names,
+         yticklabels=target_names)
+plt.title('Confusion Matrix (Decision Tree)')
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.show()
+
+plt.figure(figsize=(20, 15))
+plot_tree(dt_classifier,
+        filled=True,
+        feature_names=feature_names,
+        class_names=target_names,
+        rounded=True,
+        fontsize=8)
+plt.title('Decision Tree Visualization')
+plt.show()
+
+
+
+from sklearn.datasets import load_breast_cancer
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+import seaborn as sns
+import pandas as pd
+import numpy as np
+
+bc = load_breast_cancer()
+X = bc.data
+y_true = bc.target
+feature_names = bc.feature_names
+target_names = bc.target_names
+
+print("Features shape:", X.shape)
+print("True Target shape:", y_true.shape)
+print("Target names:", target_names)
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+print("\nFeatures scaled successfully. First 5 rows of scaled data:")
+print(X_scaled[:5])
+
+kmeans = KMeans(n_clusters=2, random_state=42, n_init=10)
+kmeans.fit(X_scaled)
+
+cluster_labels = kmeans.labels_
+print("K-Means clustering completed. First 10 cluster labels:")
+print(cluster_labels[:10])
+print("Number of samples in Cluster 0:", np.sum(cluster_labels == 0))
+print("Number of samples in Cluster 1:", np.sum(cluster_labels == 1))
+
+pca = PCA(n_components=2)
+X_pca_kmeans = pca.fit_transform(X_scaled)
+
+print(f"Original features: {X_scaled.shape[1]} -> PCA reduced features: {X_pca_kmeans.shape[1]}")
+print(f"Explained variance ratio: {pca.explained_variance_ratio_.sum():.2f}")
+
+pca_df_kmeans = pd.DataFrame(data=X_pca_kmeans, columns=['Principal Component 1',
+'Principal Component 2'])
+pca_df_kmeans['Cluster'] = cluster_labels
+pca_df_kmeans['True_Label'] = y_true
+pca_df_kmeans['True_Label_Name'] = pca_df_kmeans['True_Label'].apply(lambda x:
+target_names[x])
+
+plt.figure(figsize=(12, 6))
+
+plt.subplot(1, 2, 1)
+sns.scatterplot(
+   x='Principal Component 1',
+   y='Principal Component 2',
+   hue='Cluster',
+   data=pca_df_kmeans,
+   palette='tab10',
+   s=100,
+   alpha=0.8
+)
+plt.title('K-Means Clusters (PCA Reduced)')
+plt.xlabel('Principal Component 1')
+plt.ylabel('Principal Component 2')
+plt.grid(True)
+
+plt.subplot(1, 2, 2)
+sns.scatterplot(
+   x='Principal Component 1',
+  y='Principal Component 2',
+  hue='True_Label_Name',
+  data=pca_df_kmeans,
+  palette='viridis',
+  s=100,
+  alpha=0.8
+)
+plt.title('True Labels (PCA Reduced)')
+plt.xlabel('Principal Component 1')
+plt.ylabel('Principal Component 2')
+plt.grid(True)
+
+plt.tight_layout()
+plt.show()
+
+
+
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+import matplotlib.pyplot as plt
+import seaborn as sns
+import numpy as np
+
+bc = load_breast_cancer()
+X = bc.data
+y = bc.target
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+print(f"Training features shape (scaled): {X_train_scaled.shape}")
+print(f"Testing features shape (scaled): {X_test_scaled.shape}")
+
+k_values = range(1, 21, 2)
+accuracies = []
+
+for k in k_values:
+   knn = KNeighborsClassifier(n_neighbors=k)
+   knn.fit(X_train_scaled, y_train)
+   y_pred = knn.predict(X_test_scaled)
+   accuracies.append(accuracy_score(y_test, y_pred))
+
+plt.figure(figsize=(10, 6))
+plt.plot(k_values, accuracies, marker='o', linestyle='-', color='skyblue')
+plt.title('KNN Accuracy vs. K Value')
+plt.xlabel('Number of Neighbors (K)')
+plt.ylabel('Accuracy')
+plt.xticks(k_values)
+plt.grid(True)
+plt.show()
+
+best_k_index = np.argmax(accuracies)
+best_k = k_values[best_k_index]
+best_accuracy = accuracies[best_k_index]
+
+print(f"\nBest K value: {best_k} with accuracy: {best_accuracy:.4f}")
+
+knn_best = KNeighborsClassifier(n_neighbors=best_k)
+knn_best.fit(X_train_scaled, y_train)
+
+y_pred_best = knn_best.predict(X_test_scaled)
+
+print(f"--- KNN Performance with K={best_k} ---")
+print(f"Accuracy: {accuracy_score(y_test, y_pred_best):.4f}")
+print("\nClassification Report:\n", classification_report(y_test, y_pred_best))
+
+cm_knn = confusion_matrix(y_test, y_pred_best)
+plt.figure(figsize=(7, 6))
+sns.heatmap(cm_knn, annot=True, fmt='d', cmap='Blues',
+         xticklabels=bc.target_names,
+         yticklabels=bc.target_names)
+plt.title(f'Confusion Matrix (KNN with K={best_k})')
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.show()
+
+
+
+from sklearn.datasets import fetch_california_housing
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+housing = fetch_california_housing(as_frame=True)
+df_housing = housing.frame
+
+print("California Housing Dataset loaded successfully.")
+print(f"Dataset shape: {df_housing.shape}")
+
+display(df_housing.head())
+
+numerical_features = df_housing.select_dtypes(include=['number']).columns
+
+plt.figure(figsize=(18, 15))
+for i, feature in enumerate(numerical_features):
+   plt.subplot(3, 3, i + 1)
+   sns.histplot(df_housing[feature], kde=True, bins=30)
+   plt.title(f'Distribution of {feature}')
+   plt.xlabel(feature)
+   plt.ylabel('Frequency')
+plt.tight_layout()
+plt.show()
+
+plt.figure(figsize=(18, 15))
+for i, feature in enumerate(numerical_features):
+   plt.subplot(3, 3, i + 1)
+   sns.boxplot(y=df_housing[feature])
+   plt.title(f'Box Plot of {feature}')
+   plt.ylabel(feature)
+plt.tight_layout()
+plt.show()
+
+
+
+from sklearn.datasets import fetch_olivetti_faces
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+import matplotlib.pyplot as plt
+import seaborn as sns
+import numpy as np
+
+olivetti = fetch_olivetti_faces()
+X = olivetti.data
+y = olivetti.target
+
+print("Olivetti Face Dataset loaded successfully.")
+print(f"Dataset shape (X): {X.shape}")
+print(f"Target shape (y): {y.shape}")
+print(f"Number of unique individuals: {len(np.unique(y))}")
+
+fig, axes = plt.subplots(1, 5, figsize=(10, 2))
+for i, ax in enumerate(axes):
+   ax.imshow(X[i].reshape(64, 64), cmap='gray')
+   ax.set_title(f"Person: {y[i]}")
+   ax.axis('off')
+plt.suptitle('Sample Olivetti Faces', y=1.05)
+plt.tight_layout()
+plt.show()
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
+
+print(f"Training features shape: {X_train.shape}")
+print(f"Testing features shape: {X_test.shape}")
+print(f"Training target shape: {y_train.shape}")
+print(f"Testing target shape: {y_test.shape}")
+
+nb_classifier = GaussianNB()
+nb_classifier.fit(X_train, y_train)
+
+print("\nGaussian Naive Bayes classifier trained successfully.")
+
+y_pred = nb_classifier.predict(X_test)
+
+print("--- Naive Bayes Classifier Performance ---")
+print(f"Accuracy: {accuracy_score(y_test, y_pred):.4f}")
+print("\nClassification Report:\n", classification_report(y_test, y_pred, target_names=[f'Person {i}' for i in range(len(np.unique(y)))]))
+
+cm_nb = confusion_matrix(y_test, y_pred)
+plt.figure(figsize=(15, 12))
+sns.heatmap(cm_nb, annot=True, fmt='d', cmap='Blues',
+         xticklabels=[f'Person {i}' for i in range(len(np.unique(y)))],
+         yticklabels=[f'Person {i}' for i in range(len(np.unique(y)))])
+plt.title('Confusion Matrix (Naive Bayes Classifier)')
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.show()
